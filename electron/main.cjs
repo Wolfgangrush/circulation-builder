@@ -137,6 +137,21 @@ app.whenReady().then(() => {
     callback({ cancel: !allowed });
   });
 
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    if (details.url.startsWith("devtools:")) {
+      callback({ responseHeaders: details.responseHeaders });
+      return;
+    }
+    callback({
+      responseHeaders: {
+        ...(details.responseHeaders || {}),
+        "Content-Security-Policy": [
+          "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-ancestors 'none'"
+        ]
+      }
+    });
+  });
+
   Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate));
 
   createWindow();

@@ -877,25 +877,9 @@
       ]
     },
     {
-      "id": "cpcad--contempt-petition-in-commercial-appellate-division-matters",
-      "code": "CPCAD",
-      "label": "Contempt Petition in Commercial Appellate Division matters",
-      "sides": [
-        "OS"
-      ]
-    },
-    {
       "id": "cpcd--contempt-petition-in-commercial-division-matters",
       "code": "CPCD",
       "label": "Contempt Petition in Commercial Division Matters",
-      "sides": [
-        "OS"
-      ]
-    },
-    {
-      "id": "cpcd--contempt-petition-in-commercial-division-matters",
-      "code": "CPCD",
-      "label": "Contempt Petition in Commercial Division matters",
       "sides": [
         "OS"
       ]
@@ -1856,7 +1840,7 @@
       ]
     },
     {
-      "id": "pil--public-interest-litigation",
+      "id": "pil--public-interest-litigation--os",
       "code": "PIL",
       "label": "PUBLIC INTEREST LITIGATION",
       "sides": [
@@ -1864,7 +1848,7 @@
       ]
     },
     {
-      "id": "pil--public-interest-litigation",
+      "id": "pil--public-interest-litigation--as",
       "code": "PIL",
       "label": "Public Interest Litigation",
       "sides": [
@@ -2745,7 +2729,7 @@
       ]
     },
     {
-      "id": "wp--writ-petition",
+      "id": "wp--writ-petition--os",
       "code": "WP",
       "label": "WRIT PETITION",
       "sides": [
@@ -2753,7 +2737,7 @@
       ]
     },
     {
-      "id": "wp--writ-petition",
+      "id": "wp--writ-petition--as",
       "code": "WP",
       "label": "Writ Petition",
       "sides": [
@@ -2787,7 +2771,7 @@
     {
       "id": "wsccl--written-statment-amp-counter-claim",
       "code": "WSCCL",
-      "label": "WRITTEN STATMENT amp COUNTER-CLAIM",
+      "label": "WRITTEN STATMENT & COUNTER-CLAIM",
       "sides": [
         "OS"
       ]

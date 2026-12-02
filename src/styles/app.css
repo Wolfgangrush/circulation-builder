@@ -50,6 +50,7 @@ small { font-size: .78em; font-weight: 600; }
 .case-type-options b { color: #80530d; }
 .case-type-options span { color: #393229; font-size: .86rem; }
 .case-type-options p { color: #655d53; font-size: .85rem; padding: 12px; }
+.case-type-options .case-type-truncated { border-top: 1px solid #eee8df; font-size: .78rem; margin: 0; padding: 8px 11px; }
 
 .issue-list { border-color: #d9b060; background: #fff9e9; }
 .issue-list strong { color: #5d3d05; }
@@ -62,9 +63,9 @@ small { font-size: .78em; font-weight: 600; }
 .actions button.secondary { background: transparent; color: #5c4c38; border-color: #bfb3a1; }
 .actions button:disabled { cursor: not-allowed; opacity: .42; }
 
-.preview-wrap { min-width: 0; position: sticky; top: 16px; }
+.preview-wrap { min-width: 0; overflow-x: auto; padding-bottom: 10px; position: sticky; top: 16px; }
 .preview-label { color: #655d53; display: flex; font-size: .8rem; font-weight: 750; justify-content: space-between; margin-bottom: 8px; }
-.paper { background: white; box-shadow: 0 18px 45px rgba(45, 33, 15, .17); color: #000; font-family: Georgia, "Times New Roman", serif; margin: 0 auto; min-height: 297mm; padding: 18mm 17mm 13mm; position: relative; width: 210mm; }
+.paper { background: white; box-shadow: 0 18px 45px rgba(45, 33, 15, .17); color: #000; font-family: Georgia, "Times New Roman", serif; margin: 0 auto; min-height: 297mm; padding: 18mm 17mm 16mm; position: relative; width: 210mm; }
 .fresh-matter-flag { border: 1px solid #000; font-size: 9.5pt; font-weight: bold; letter-spacing: .05em; padding: 1.2mm 2mm; position: absolute; right: 17mm; top: 28mm; }
 .paper h2 { font-size: 15pt; margin: 13mm 0 4mm; text-align: center; }
 .address { font-size: 12pt; line-height: 1.42; margin-left: 3mm; margin-bottom: 7mm; }
@@ -83,8 +84,8 @@ small { font-size: .78em; font-weight: 600; }
 .categories-print h3 { font-size: 11.5pt; margin: 0 0 4mm; text-decoration: underline; }
 .categories-print p { font-size: 8.15pt; line-height: 1.25; margin: 0; text-align: justify; }
 
-@media (max-width: 1200px) { .app-shell { grid-template-columns: minmax(310px, 1fr) minmax(430px, 1.2fr); } .paper { transform-origin: top left; } }
-@media (max-width: 900px) { .app-shell { grid-template-columns: 1fr; } .preview-wrap { position: static; overflow-x: auto; padding-bottom: 10px; } .paper { min-width: 210mm; } }
+@media (max-width: 1200px) { .app-shell { grid-template-columns: minmax(310px, 1fr) minmax(430px, 1.2fr); } }
+@media (max-width: 900px) { .app-shell { grid-template-columns: 1fr; } .preview-wrap { position: static; } .paper { min-width: 210mm; } }
 @media (max-width: 520px) { main { padding: 21px 14px 46px; } .route-tabs { grid-template-columns: 1fr; } .inline-fields { grid-template-columns: 1fr; } .form-card { padding: 16px; } }
 
 .app-footer {
@@ -174,7 +175,7 @@ small { font-size: .78em; font-weight: 600; }
 @media print {
   html, body, #root, main { background: #fff; margin: 0; max-width: none; padding: 0; width: auto; }
   .site-header, .builder-form, .preview-label, .app-footer, .privacy-backdrop, .no-print { display: none !important; }
-  .app-shell, .preview-wrap { display: block; margin: 0; padding: 0; position: static; }
+  .app-shell, .preview-wrap { display: block; margin: 0; overflow: visible; padding: 0; position: static; }
   .paper { box-shadow: none; margin: 0; min-height: 0; padding: 8mm 7mm 6mm; page-break-after: avoid; width: 100%; }
 }
 

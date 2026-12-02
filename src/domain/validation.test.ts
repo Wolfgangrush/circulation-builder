@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { caseTypes } from "../data/case-types";
 import {
   createEmptyDraft,
   createSyntheticCaseType,
@@ -115,5 +116,32 @@ describe("circulation-slip domain rules", () => {
     });
 
     expect(resetDraft(populated)).toEqual(createEmptyDraft());
+  });
+
+  it("does not require structured number or year for a manual case reference", () => {
+    const draft = createEmptyDraft({
+      caseIdentity: {
+        route: "stamp_lodging",
+        side: "AS",
+        manualReference: true,
+        displayReference: "WP(ST)/874/2026",
+        displayConfirmed: true,
+        efilingAcknowledged: false
+      }
+    });
+
+    const identityIssues = validateDraft(draft).filter((issue) => issue.field === "caseIdentity");
+    expect(identityIssues).toEqual([]);
+  });
+
+  it("keeps case-type IDs unique and case-type labels free of HTML entity artefacts", () => {
+    const ids = caseTypes.map((item) => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const item of caseTypes) {
+      expect(item.label).not.toMatch(/\bamp\b/);
+    }
+    const wsccl = caseTypes.find((item) => item.code === "WSCCL");
+    expect(wsccl?.label).toBe("WRITTEN STATMENT & COUNTER-CLAIM");
   });
 });

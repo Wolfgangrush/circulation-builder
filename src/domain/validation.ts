@@ -124,10 +124,12 @@ function validateIdentity(identity: CaseIdentity): ValidationIssue[] {
   if (!identity.caseType && !identity.manualReference) {
     issues.push({ field: "caseIdentity", code: "case_type_required", message: "Select a court case type or use the catalogue-update fallback.", severity: "blocking" });
   }
-  const numberRequired = required(identity.number, "caseIdentity", "Case number");
-  if (numberRequired) issues.push(numberRequired);
-  if (!/^\d{4}$/u.test(identity.year ?? "")) {
-    issues.push({ field: "caseIdentity", code: "year_invalid", message: "Enter a four-digit case year.", severity: "blocking" });
+  if (!identity.manualReference) {
+    const numberRequired = required(identity.number, "caseIdentity", "Case number");
+    if (numberRequired) issues.push(numberRequired);
+    if (!/^\d{4}$/u.test(identity.year ?? "")) {
+      issues.push({ field: "caseIdentity", code: "year_invalid", message: "Enter a four-digit case year.", severity: "blocking" });
+    }
   }
   return issues;
 }

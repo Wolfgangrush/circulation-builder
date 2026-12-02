@@ -14,12 +14,13 @@ const TITLE = "Circulation Builder for Bombay High Court";
 const BUNDLE_COPYRIGHT = "Copyright © 2026 wolfgang_rush & Rushikesh R. Mahajan";
 
 describe("release metadata", () => {
-  it("carries a plain semantic version, a licence, an author and a description", () => {
+  it("carries a plain semantic version, a licence, an author, a description and a Node engine requirement", () => {
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(pkg.license).toBe("MIT");
     expect(String(pkg.author)).toContain("Rushikesh R. Mahajan");
     expect(String(pkg.author)).toContain("wolfgang_rush");
     expect(String(pkg.description).length).toBeGreaterThan(20);
+    expect(pkg.engines?.node).toBe(">=22.12.0");
   });
 
   it("stamps the bundle with the copyright line, the icon and the hardened runtime", () => {
@@ -44,13 +45,16 @@ describe("release metadata", () => {
     expect(read("electron/main.cjs")).toContain(TITLE);
   });
 
-  it("gives the desktop shell an about panel, its own menu and a network block", () => {
+  it("gives the desktop shell an about panel, its own menu, a network block and a strict CSP", () => {
     const main = read("electron/main.cjs");
     expect(main).toContain("setAboutPanelOptions");
     expect(main).toContain("app.getVersion()");
     expect(main).toContain(BUNDLE_COPYRIGHT);
     expect(main).toContain("Menu.setApplicationMenu");
     expect(main).toContain("onBeforeRequest");
+    expect(main).toContain("onHeadersReceived");
+    expect(main).toContain("Content-Security-Policy");
+    expect(read("vite.config.ts")).toContain("Content-Security-Policy");
   });
 
   it("packs no node_modules into the application: the window is pre-built and the shell needs only Electron", () => {

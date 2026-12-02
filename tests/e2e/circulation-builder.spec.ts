@@ -20,8 +20,8 @@ async function completeStructuredSlip(
 ) {
   await page.getByLabel(route).check();
   await page.getByLabel(/Type missing from catalogue/).check();
-  await page.getByLabel("Number").fill("101");
-  await page.getByLabel("Year").fill("2026");
+  await expect(page.getByLabel("Number")).toHaveCount(0);
+  await expect(page.getByLabel("Year")).toHaveCount(0);
   await page.getByLabel("Case reference exactly as it should print").fill(reference);
   await page.getByLabel(/I have checked this exact printed reference/).check();
   await page.getByLabel("Circulation category").selectOption(category);
@@ -170,4 +170,43 @@ test("reset clears the prior slip rather than carrying it into the next one", as
   await expect(page.getByLabel("Name of parties")).toHaveValue("");
   await expect(page.getByLabel("e-Filing number")).not.toBeVisible();
   await expect(page.getByRole("button", { name: "Print / Save as PDF" })).toBeDisabled();
+});
+
+test("fits the maximum allowed slip content onto one PDF page", async ({ page }) => {
+  await page.goto("/");
+  await completeEfilingSlip(page);
+
+  const partiesInput = page.getByLabel("Name of parties");
+  const overflowMessage = page.getByText("The completed slip does not fit one A4 page. Shorten the entered text before printing.");
+  const lines = Array.from({ length: 40 }, (_, index) => `Synthetic Party Line ${index + 1}`);
+  let low = 1;
+  let high = lines.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    await partiesInput.fill(lines.slice(0, mid).join("\n"));
+    if (await overflowMessage.isVisible()) {
+      high = mid - 1;
+    } else {
+      low = mid;
+    }
+  }
+  await partiesInput.fill(lines.slice(0, low).join("\n"));
+  await expect(overflowMessage).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Print / Save as PDF" })).toBeEnabled();
+
+  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  const pageObjects = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
+  expect(pageObjects).toHaveLength(1);
+});
+
+test("contains preview horizontal overflow within preview-wrap between 901px and 1200px viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/");
+
+  const hasPageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(hasPageOverflow).toBe(false);
+  const previewOverflowX = await page.locator(".preview-wrap").evaluate((el) => getComputedStyle(el).overflowX);
+  expect(previewOverflowX).toBe("auto");
 });
