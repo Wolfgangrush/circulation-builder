@@ -6,13 +6,18 @@ import { blockingIssues, createEmptyDraft, resetDraft, suggestCaseReference, val
 import { APP_TITLE, APP_VERSION, COPYRIGHT_NOTICE, LICENCE_NAME, OPEN_PRIVACY_EVENT, UNOFFICIAL_NOTICE } from "../content/app-meta";
 import { privacyPolicy } from "../content/privacy-policy";
 
-const today = new Date().toISOString().slice(0, 10);
-
-function formatDate(value: string): string {
+export function formatDate(value: string): string {
   if (!value) return "";
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return value;
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(year, month - 1, day));
+}
+
+export function formatLocalIsoDate(date: Date): string {
+  const year = String(date.getFullYear());
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function routeLabel(route: IdentifierRoute): string {
@@ -43,13 +48,27 @@ function CaseTypeSearch({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const options = useMemo(() => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => document.removeEventListener("mousedown", handleMouseDown);
+  }, []);
+
+  const matched = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return caseTypes
       .filter((item) => item.sides.includes(side))
-      .filter((item) => !needle || `${item.code} ${item.label}`.toLocaleLowerCase().includes(needle))
-      .slice(0, 60);
+      .filter((item) => !needle || `${item.code} ${item.label}`.toLocaleLowerCase().includes(needle));
   }, [query, side]);
+
+  const options = matched.slice(0, 60);
 
   const selectOption = (caseType: CaseType) => {
     onSelect(caseType);
@@ -67,7 +86,7 @@ function CaseTypeSearch({
   };
 
   return (
-    <div className="case-type-search">
+    <div className="case-type-search" ref={containerRef}>
       <label htmlFor="case-type-search">Court case type</label>
       <input
         id="case-type-search"
@@ -77,6 +96,7 @@ function CaseTypeSearch({
         aria-activedescendant={open && activeIndex >= 0 ? `case-type-option-${options[activeIndex]?.id}` : undefined}
         value={open ? query : selected ? `${selected.code} — ${selected.label}` : query}
         onFocus={() => { setOpen(true); setQuery(selected ? "" : query); setActiveIndex(-1); }}
+        onBlur={() => { setOpen(false); setActiveIndex(-1); }}
         onChange={(event) => { setQuery(event.target.value); setOpen(true); setActiveIndex(-1); onSelect(undefined); }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
@@ -100,6 +120,7 @@ function CaseTypeSearch({
       />
       {open && (
         <div className="case-type-options" id="case-type-options" role="listbox">
+          {matched.length > 60 && <p>Showing 60 of {matched.length} matching types</p>}
           {options.length ? options.map((item, index) => (
             <button
               type="button"
@@ -195,7 +216,7 @@ function PrivacyDialog({ onClose }: { onClose: () => void }) {
 }
 
 export function App() {
-  const [draft, setDraft] = useState<SlipDraft>(() => createEmptyDraft({ slipDate: today }));
+  const [draft, setDraft] = useState<SlipDraft>(() => createEmptyDraft({ slipDate: formatLocalIsoDate(new Date()) }));
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [synopsisOverflow, setSynopsisOverflow] = useState(false);
   const [paperOverflow, setPaperOverflow] = useState(false);
@@ -301,7 +322,7 @@ export function App() {
             <div className="route-tabs" role="radiogroup" aria-label="Case identity route">
               {(["registered", "stamp_lodging", "efiling"] as const).map((route) => (
                 <label key={route} className={currentIdentity.route === route ? "active" : ""}>
-                  <input type="radio" checked={currentIdentity.route === route} onChange={() => changeRoute(route)} />
+                  <input type="radio" name="case-identity-route" checked={currentIdentity.route === route} onChange={() => changeRoute(route)} />
                   {routeLabel(route)}
                 </label>
               ))}
@@ -309,16 +330,16 @@ export function App() {
 
             {currentIdentity.route !== "efiling" ? <>
               <div className="side-tabs" role="radiogroup" aria-label="Court side">
-                <label><input type="radio" checked={currentIdentity.side === "AS"} onChange={() => updateStructuredIdentity({ side: "AS", caseType: undefined })} />Appellate Side</label>
-                <label><input type="radio" checked={currentIdentity.side === "OS"} onChange={() => updateStructuredIdentity({ side: "OS", caseType: undefined })} />Original Side</label>
+                <label><input type="radio" name="court-side" checked={currentIdentity.side === "AS"} onChange={() => updateStructuredIdentity({ side: "AS", caseType: undefined })} />Appellate Side</label>
+                <label><input type="radio" name="court-side" checked={currentIdentity.side === "OS"} onChange={() => updateStructuredIdentity({ side: "OS", caseType: undefined })} />Original Side</label>
               </div>
               {!currentIdentity.manualReference && <CaseTypeSearch side={currentIdentity.side ?? "AS"} selected={currentIdentity.caseType} onSelect={chooseType} />}
               <label className="checkbox-row"><input type="checkbox" checked={Boolean(currentIdentity.manualReference)} onChange={(event) => updateIdentity({ manualReference: event.target.checked, caseType: undefined, referenceOverride: false, displayReference: "" })} /> Type missing from catalogue — I will enter the exact case reference.</label>
               {currentIdentity.manualReference && <p className="warning-inline">Catalogue update needed. This does not create or validate an official case type.</p>}
-              <div className="inline-fields">
+              {!currentIdentity.manualReference && <div className="inline-fields">
                 <label>Number<input inputMode="numeric" value={currentIdentity.number ?? ""} onChange={(event) => updateStructuredIdentity({ number: event.target.value })} placeholder="Number" /></label>
                 <label>Year<input inputMode="numeric" value={currentIdentity.year ?? ""} onChange={(event) => updateStructuredIdentity({ year: event.target.value })} placeholder="YYYY" maxLength={4} /></label>
-              </div>
+              </div>}
             </> : <>
               <label>e-Filing number<input value={currentIdentity.efilingNumber ?? ""} onChange={(event) => populateEfilingReference(event.target.value)} placeholder="AMH20200000000C202600001" autoCapitalize="characters" /></label>
               <label className="checkbox-row warn"><input type="checkbox" checked={currentIdentity.efilingAcknowledged} onChange={(event) => updateIdentity({ efilingAcknowledged: event.target.checked })} /> I understand this reference does not itself prove registration, acceptance, grant, or listing.</label>
@@ -347,7 +368,7 @@ export function App() {
 
           <IssueList issues={issues} />
           <div className="actions no-print">
-            <button type="button" className="secondary" onClick={() => setDraft(resetDraft(draft))}>Reset</button>
+            <button type="button" className="secondary" onClick={() => setDraft({ ...resetDraft(draft), slipDate: formatLocalIsoDate(new Date()) })}>Reset</button>
             <button type="button" disabled={Boolean(blockers.length)} onClick={() => window.print()}>Print / Save as PDF</button>
           </div>
         </form>

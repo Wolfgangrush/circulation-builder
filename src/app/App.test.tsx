@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { App, formatDate, formatLocalIsoDate } from "./App";
 
 afterEach(() => {
@@ -68,7 +68,7 @@ describe("App helpers and form behaviour", () => {
 
     fireEvent.focus(input);
     const listbox = screen.getByRole("listbox");
-    expect(screen.getAllByRole("option")).toHaveLength(60);
+    expect(within(listbox).getAllByRole("option")).toHaveLength(60);
     expect(listbox).toHaveTextContent(/Showing 60 of \d+ matching types/i);
 
     fireEvent.change(input, { target: { value: "APL" } });
@@ -154,7 +154,7 @@ describe("App helpers and form behaviour", () => {
     expect(screen.getByRole("button", { name: "Print / Save as PDF" })).toBeDisabled();
 
     const paper = screen.getByLabelText("Circulation slip preview");
-    vi.spyOn(paper, "getBoundingClientRect").mockReturnValue({ height: 1124 } as DOMRect);
+    vi.spyOn(paper, "getBoundingClientRect").mockReturnValue({ height: 1200 } as DOMRect);
     fireEvent.change(screen.getByLabelText("Name of parties"), { target: { value: "Synthetic Petitioner v. Synthetic State" } });
     expect(screen.getByText("The completed slip does not fit one A4 page. Shorten the entered text before printing.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Print / Save as PDF" })).toBeDisabled();
